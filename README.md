@@ -1,5 +1,5 @@
 # Coffee Shop (273372)
-# Coffee Shop ร้านกาแฟของ Nattapon
+# Coffee Shop ร้านกาแฟของ Krittaphon
 
 author: กฤตพร เอี่ยมละออ 67310287
 
