@@ -9,6 +9,65 @@ import {
   averagePrice,
 } from './menu-functions.ts'
 import { CoffeeMenu } from './coffee-menu.ts'
+import { Hono } from 'hono'
+
+type User = {
+  id: number
+  email: string
+  name: string
+  lastname: string
+}
+
+const users: User[] = []
+let nextUserId = 1
+
+export const app = new Hono()
+
+app.get('/api/hello', (c) => c.json({ message: 'Hello Hono server' }))
+
+app.get('/api/users', (c) => c.json(users))
+
+app.post('/api/users', async (c) => {
+  const body = await c.req.json<Partial<User>>()
+  if (!body.email || !body.name || !body.lastname) {
+    return c.json({ error: 'email, name และ lastname เป็นข้อมูลที่จำเป็น' }, 400)
+  }
+
+  const user: User = {
+    id: nextUserId++,
+    email: body.email,
+    name: body.name,
+    lastname: body.lastname,
+  }
+  users.push(user)
+  return c.json(user, 201)
+})
+
+app.get('/api/users/:id', (c) => {
+  const user = users.find((item) => item.id === Number(c.req.param('id')))
+  return user ? c.json(user) : c.json({ error: 'ไม่พบผู้ใช้' }, 404)
+})
+
+app.patch('/api/users/:id', async (c) => {
+  const index = users.findIndex((item) => item.id === Number(c.req.param('id')))
+  if (index === -1) {
+    return c.json({ error: 'ไม่พบผู้ใช้' }, 404)
+  }
+
+  const body = await c.req.json<Partial<User>>()
+  users[index] = { ...users[index], ...body, id: users[index].id }
+  return c.json(users[index])
+})
+
+app.delete('/api/users/:id', (c) => {
+  const index = users.findIndex((item) => item.id === Number(c.req.param('id')))
+  if (index === -1) {
+    return c.json({ error: 'ไม่พบผู้ใช้' }, 404)
+  }
+
+  users.splice(index, 1)
+  return c.body(null, 204)
+})
 
 // พิมพ์รายการเมนูทีละบรรทัดด้วย for...of
 function printMenu(title: string, items: Coffee[]): void {
